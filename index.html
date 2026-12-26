@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hałas — dzienna dawka hałasu</title>
+  <meta name="description" content="Kalkulator dziennej dawki hałasu: poziom równoważny LEX,8h, procent limitu i czas do progów 80, 85 i 87 dB. Działa offline.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f0ea">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141210">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239a3412'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#dodaj">Przejdź do dodawania</a>
+  <main>
+    <header class="hero">
+      <p class="eyebrow">Kalkulator BHP · offline</p>
+      <h1>Hałas</h1>
+      <p class="lede">Policz dzienną dawkę hałasu. Krótki, bardzo głośny odcinek potrafi wyczerpać limit całych ośmiu godzin.</p>
+    </header>
+
+    <section class="card" id="wynik" aria-labelledby="wynik-title">
+      <h2 id="wynik-title">Wynik dnia</h2>
+      <p class="empty" id="empty">Dzień jest pusty. Dodaj odcinek albo wybierz przykład poniżej.</p>
+      <div id="result" hidden>
+        <p class="lex"><span id="lex-num">—</span> <span class="unit">dB</span></p>
+        <p class="caption" id="lex-caption">Poziom równoważny LEX,8h w otoczeniu</p>
+        <div class="meter" id="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="">
+          <span id="meter-fill"></span>
+          <i class="tick" style="left: 31.62%" aria-hidden="true"></i>
+        </div>
+        <p class="scale" aria-hidden="true"><span>80 dB</span><span>85 dB</span></p>
+        <p class="dose" id="dose-line"></p>
+        <p class="verdict" id="verdict"></p>
+        <p class="ear" id="ear" hidden></p>
+        <p class="meta" id="day-meta"></p>
+      </div>
+      <p class="note">Poziom równoważny rozkłada energię hałasu na 8 godzin. To szacunek z wpisanych liczb, nie pomiar miernikiem.</p>
+    </section>
+
+    <section class="card" aria-labelledby="dodaj-title">
+      <h2 id="dodaj-title">Dodaj odcinek</h2>
+      <form id="dodaj">
+        <div class="field">
+          <label for="name">Nazwa</label>
+          <input id="name" name="name" type="text" maxlength="48" autocomplete="off" placeholder="np. kosiarka" enterkeyhint="next">
+        </div>
+        <div class="grid">
+          <div class="field">
+            <label for="db">Poziom, dB(A)</label>
+            <input id="db" name="db" type="number" inputmode="decimal" min="0" max="160" step="any" required aria-describedby="form-error">
+          </div>
+          <div class="field">
+            <label for="amount">Czas</label>
+            <input id="amount" name="amount" type="number" inputmode="decimal" min="0" max="1440" step="any" required aria-describedby="form-error">
+          </div>
+          <div class="field">
+            <label for="unit">Jednostka</label>
+            <select id="unit" name="unit">
+              <option value="min" selected>minuty</option>
+              <option value="h">godziny</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">Dodaj odcinek</button>
+        <p class="error" id="form-error" role="alert" hidden></p>
+      </form>
+
+      <h3 class="subhead">Przykłady</h3>
+      <p class="hint">Typowe poziomy, nie pomiar. Kliknięcie dodaje odcinek do dnia.</p>
+      <div class="presets" id="presets" role="group" aria-label="Przykładowe odcinki"></div>
+    </section>
+
+    <section class="card" aria-labelledby="lista-title">
+      <div class="row-head">
+        <h2 id="lista-title">Odcinki</h2>
+        <button type="button" class="ghost" id="clear" disabled>Wyczyść dzień</button>
+      </div>
+      <p class="hint" id="list-empty">Nie ma jeszcze żadnego odcinka.</p>
+      <ul class="items" id="list"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="zostalo-title">
+      <h2 id="zostalo-title">Ile jeszcze</h2>
+      <p class="hint">Przy stałym poziomie od tej chwili, z energią już zebraną w dniu.</p>
+      <div class="field narrow">
+        <label for="next-db">Dalszy poziom, dB(A)</label>
+        <input id="next-db" type="number" inputmode="decimal" min="0" max="160" step="any" value="90">
+      </div>
+      <ul class="limits" id="limits"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="ochrona-title">
+      <h2 id="ochrona-title">Ochronniki słuchu</h2>
+      <p class="hint">Uproszczenie: od każdego odcinka odejmowany jest SNR. Metoda HML i realne dopasowanie zatyczek bywają inne.</p>
+      <div class="grid two">
+        <div class="field">
+          <label for="snr">SNR ochronnika, dB</label>
+          <input id="snr" type="number" inputmode="decimal" min="0" max="45" step="any" value="0">
+        </div>
+        <div class="check">
+          <input id="half" type="checkbox">
+          <label for="half">Ostrożnie: licz tylko połowę SNR</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sciaga-title">
+      <h2 id="sciaga-title">Ściąga</h2>
+      <p class="hint">Jak długo jeden stały poziom zbiera dawkę do progu. Wzór energetyczny: podwojenie energii to około 3 dB, odniesienie 8 godzin.</p>
+      <div class="table-wrap">
+        <table id="table">
+          <caption class="visually-hidden">Czas do progu 85 i 87 dB przy stałym poziomie</caption>
+          <thead>
+            <tr>
+              <th scope="col">Poziom</th>
+              <th scope="col">Do 85 dB</th>
+              <th scope="col">Do 87 dB</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="error" id="store-note" role="status" hidden></p>
+    <footer>
+      <p>Progi z dyrektywy 2003/10/WE: 80 dB dolna wartość działania, 85 dB górna, 87 dB wartość graniczna na uchu. Aplikacja niczego nie wysyła. Dzień zostaje w tej przeglądarce.</p>
+      <p><a href="https://piolunson.github.io/daily-apps/">Inne narzędzia</a></p>
+    </footer>
+  </main>
+  <p class="visually-hidden" id="announce" aria-live="polite"></p>
+  <noscript><p class="noscript">Włącz JavaScript, żeby policzyć dawkę. Sam wzór jest w pliku script.js i nie wymaga sieci.</p></noscript>
+  <script src="script.js"></script>
+</body>
+</html>
