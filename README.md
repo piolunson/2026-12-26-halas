@@ -17,13 +17,16 @@ Krótki, bardzo głośny odcinek mocno podnosi wynik. Poziom równoważny rozkł
 
 ## Jak liczy
 
-Wzór z dyrektywy 2003/10/WE (wymiana 3 dB):
+Wymiana 3 dB, tak jak w ściągach BHP. Każde kolejne 3 dB skraca dozwolony czas o połowę:
 
 ```text
-LEX,8h = 10 · log10( (1 / 8) · Σ ti · 10^(Li / 10) )
+dawka = Σ (ti / 8) · 2^((Li − 85) / 3)
+LEX,8h = 85 + 3 · log2(dawka)
 ```
 
-`Li` to poziom w dB(A), `ti` to czas w godzinach.
+`Li` to poziom w dB(A), `ti` to czas w godzinach. Dawka 1 (100% na pasku) to 85 dB przez 8 godzin.
+
+To ta sama zasada co w dyrektywie 2003/10/WE. Czysty wzór 10·log10 różni się o około 0,01 dB na każde 3 dB, mniej niż błąd miernika, więc tu czas wychodzi równo: 88 dB to 4 godziny, 100 dB to 15 minut.
 
 Progi:
 

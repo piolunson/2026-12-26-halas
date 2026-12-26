@@ -18,30 +18,30 @@
   function energyOf(segments) {
     var total = 0;
     for (var i = 0; i < segments.length; i++) {
-      total += segments[i].hours * Math.pow(10, segments[i].db / 10);
+      total += (segments[i].hours / 8) * Math.pow(2, (segments[i].db - 85) / 3);
     }
     return total;
   }
 
-  function lexFromEnergy(energy) {
-    if (!(energy > 0)) return null;
-    return 10 * Math.log10(energy / 8);
+  function lexFromEnergy(dose) {
+    if (!(dose > 0)) return null;
+    return 85 + 3 * Math.log2(dose);
   }
 
   function dosePct(lex) {
     if (lex === null || !isFinite(lex)) return 0;
-    return 100 * Math.pow(10, (lex - 85) / 10);
+    return 100 * Math.pow(2, (lex - 85) / 3);
   }
 
   function partialDose(segment) {
-    return (100 / 8) * segment.hours * Math.pow(10, (segment.db - 85) / 10);
+    return 100 * (segment.hours / 8) * Math.pow(2, (segment.db - 85) / 3);
   }
 
-  function hoursUntil(energyNow, levelDb, targetLex) {
-    var target = 8 * Math.pow(10, targetLex / 10);
-    var remain = target - energyNow;
-    if (remain <= 1e-6) return 0;
-    var rate = Math.pow(10, levelDb / 10);
+  function hoursUntil(doseNow, levelDb, targetLex) {
+    var target = Math.pow(2, (targetLex - 85) / 3);
+    var remain = target - doseNow;
+    if (remain <= 1e-9) return 0;
+    var rate = (1 / 8) * Math.pow(2, (levelDb - 85) / 3);
     if (!(rate > 0)) return Infinity;
     return remain / rate;
   }
